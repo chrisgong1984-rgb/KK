@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ares - AI 作品集</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r134/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/vanta@latest/dist/vanta.birds.min.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0a0a0f;
+      --purple: #a78bfa;
+      --blue: #60a5fa;
+      --pink: #f472b6;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --card-bg: rgba(255,255,255,0.04);
+      --card-border: rgba(167,139,250,0.2);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    /* ── HERO ── */
+    #hero {
+      position: relative;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 2rem 1rem;
+    }
+
+    #vanta-bg {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1.4rem;
+    }
+
+    /* 头像 */
+    .avatar-wrap {
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      padding: 3px;
+      background: linear-gradient(135deg, var(--purple), var(--blue), var(--pink));
+      animation: avatarPulse 3s ease-in-out infinite;
+    }
+
+    .avatar-wrap img {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      object-fit: cover;
+      display: block;
+      background: var(--bg);
+    }
+
+    /* 头像占位（无图时显示） */
+    .avatar-placeholder {
+      width: 114px;
+      height: 114px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #1e1b4b, #1e3a5f);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 3rem;
+      font-weight: 900;
+      color: var(--purple);
+    }
+
+    @keyframes avatarPulse {
+      0%, 100% { box-shadow: 0 0 25px rgba(167,139,250,0.5), 0 0 50px rgba(96,165,250,0.25); }
+      50%       { box-shadow: 0 0 45px rgba(167,139,250,0.8), 0 0 80px rgba(96,165,250,0.45); }
+    }
+
+    /* 霓虹渐变标题 + glitch */
+    .hero-title {
+      font-size: clamp(2.4rem, 7vw, 5rem);
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      background: linear-gradient(90deg, var(--purple), var(--blue), var(--pink), var(--purple));
+      background-size: 300% 100%;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      animation: gradientShift 4s linear infinite, glitch 7s steps(1) infinite;
+    }
+
+    @keyframes gradientShift {
+      0%   { background-position: 0% 50%; }
+      100% { background-position: 300% 50%; }
+    }
+
+    @keyframes glitch {
+      0%, 88%, 100% { transform: none; filter: none; }
+      90% { transform: translate(-3px, 1px) skewX(-2deg); filter: hue-rotate(80deg); }
+      92% { transform: translate(3px, -1px) skewX(2deg);  filter: hue-rotate(-80deg); }
+      94% { transform: translate(-1px, 2px); filter: none; }
+    }
+
+    .hero-subtitle {
+      font-size: clamp(1rem, 2.5vw, 1.2rem);
+      color: var(--muted);
+    }
+
+    /* 小红书按钮 */
+    .btn-xhs {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.65rem 1.6rem;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #ff2442, #ff6b6b);
+      color: #fff;
+      font-weight: 600;
+      font-size: 0.95rem;
+      text-decoration: none;
+      box-shadow: 0 0 20px rgba(255,36,66,0.4);
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .btn-xhs:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 0 35px rgba(255,36,66,0.65);
+    }
+
+    /* 小红书 icon SVG */
+    .xhs-icon {
+      width: 18px;
+      height: 18px;
+      fill: #fff;
+      flex-shrink: 0;
+    }
+
+    /* ── SECTIONS ── */
+    .works-section {
+      padding: 5rem 1.5rem;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    .section-eyebrow {
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--purple);
+      margin-bottom: 0.4rem;
+    }
+
+    .section-heading {
+      font-size: clamp(1.6rem, 3.5vw, 2.4rem);
+      font-weight: 800;
+      margin-bottom: 0.6rem;
+      background: linear-gradient(90deg, var(--text) 60%, var(--muted));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .section-sub {
+      color: var(--muted);
+      font-size: 0.95rem;
+      margin-bottom: 2.2rem;
+    }
+
+    /* ── CARDS ── */
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 1.25rem;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 1.6rem;
+      text-decoration: none;
+      color: inherit;
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+      transition: transform 0.25s, box-shadow 0.25s, border-color 0.25s;
+      backdrop-filter: blur(10px);
+    }
+
+    .card:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 0 28px rgba(167,139,250,0.28), 0 18px 36px rgba(0,0,0,0.45);
+      border-color: rgba(167,139,250,0.55);
+    }
+
+    .card-icon { font-size: 2rem; line-height: 1; }
+
+    .card-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .card-desc {
+      font-size: 0.88rem;
+      color: var(--muted);
+      flex: 1;
+    }
+
+    .card-link {
+      font-size: 0.8rem;
+      color: var(--blue);
+      opacity: 0.7;
+      word-break: break-all;
+      margin-top: 0.2rem;
+    }
+
+    .tag {
+      display: inline-block;
+      padding: 0.18rem 0.65rem;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      width: fit-content;
+    }
+    .tag-purple { background: rgba(167,139,250,0.15); color: var(--purple); border: 1px solid rgba(167,139,250,0.3); }
+    .tag-blue   { background: rgba(96,165,250,0.15);  color: var(--blue);   border: 1px solid rgba(96,165,250,0.3); }
+    .tag-pink   { background: rgba(244,114,182,0.15); color: var(--pink);   border: 1px solid rgba(244,114,182,0.3); }
+    .tag-green  { background: rgba(52,211,153,0.15);  color: #34d399;       border: 1px solid rgba(52,211,153,0.3); }
+
+    /* 分隔线 */
+    .divider {
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(167,139,250,0.3), transparent);
+      margin: 0 1.5rem;
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      text-align: center;
+      padding: 2.5rem 1rem;
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+
+    footer a {
+      color: var(--purple);
+      text-decoration: none;
+    }
+
+    footer a:hover { text-decoration: underline; }
+
+    /* ── 响应式 ── */
+    @media (max-width: 600px) {
+      .card-grid { grid-template-columns: 1fr; }
+      .works-section { padding: 3.5rem 1rem; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── HERO ── -->
+<section id="hero">
+  <div id="vanta-bg"></div>
+  <div class="hero-content">
+
+    <!-- 头像：替换 src 为真实头像 URL 即可 -->
+    <div class="avatar-wrap">
+      <div class="avatar-placeholder">A</div>
+    </div>
+
+    <h1 class="hero-title">Ares 的 AI 作品集</h1>
+    <p class="hero-subtitle">欢迎和我一起玩 AI ~~</p>
+
+    <a class="btn-xhs"
+       href="https://www.xiaohongshu.com/user/profile/潐上樹"
+       target="_blank" rel="noopener">
+      <!-- 小红书 logo -->
+      <svg class="xhs-icon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+        <path d="M12 2C6.477 2 2 6.477 2 12s4.477 10 10 10 10-4.477 10-10S17.523 2 12 2zm4.5 6.5h-2v1h2v1h-2v1h2v1h-3.5V8H17v.5h-.5zm-7 0H11v5H9.5V8.5H8V8h1.5zm2.5 0h1.5v5H12V8.5z"/>
+      </svg>
+      小红书 · 潐上樹
+    </a>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ── AI 游戏 ── -->
+<div class="works-section">
+  <p class="section-eyebrow">✦ My AI Games</p>
+  <h2 class="section-heading">我的 AI 游戏</h2>
+  <p class="section-sub">用 AI 构建的互动游戏，点击即玩</p>
+
+  <div class="card-grid">
+
+    <a class="card" href="https://cardone.aresclub.cloud/" target="_blank" rel="noopener">
+      <div class="card-icon">🃏</div>
+      <div class="card-title">卡牌游戏</div>
+      <div class="card-desc">AI 生成的策略卡牌对战，考验你的决策与运气。</div>
+      <span class="tag tag-purple">策略</span>
+      <div class="card-link">cardone.aresclub.cloud</div>
+    </a>
+
+    <a class="card" href="https://cardtwo.aresclub.cloud/" target="_blank" rel="noopener">
+      <div class="card-icon">🟦</div>
+      <div class="card-title">数块消除游戏</div>
+      <div class="card-desc">数字方块消除挑战，越玩越上瘾的益智体验。</div>
+      <span class="tag tag-blue">益智</span>
+      <div class="card-link">cardtwo.aresclub.cloud</div>
+    </a>
+
+    <a class="card" href="https://beyondthecelestialabyss.aresclub.cloud/" target="_blank" rel="noopener">
+      <div class="card-icon">🌌</div>
+      <div class="card-title">新星防御游戏</div>
+      <div class="card-desc">星际塔防，守护你的星球抵御来自深渊的入侵。</div>
+      <span class="tag tag-pink">塔防</span>
+      <div class="card-link">beyondthecelestialabyss.aresclub.cloud</div>
+    </a>
+
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- ── AI 应用 ── -->
+<div class="works-section">
+  <p class="section-eyebrow">✦ My AI Apps</p>
+  <h2 class="section-heading">我的 AI 应用</h2>
+  <p class="section-sub">AI 驱动的实用工具，开箱即用</p>
+
+  <div class="card-grid">
+
+    <a class="card" href="https://www.doubao.com/share/code/201655d002efc315" target="_blank" rel="noopener">
+      <div class="card-icon">🎰</div>
+      <div class="card-title">在线抽奖</div>
+      <div class="card-desc">公平透明的在线抽奖工具，适合活动、班级、团队使用。</div>
+      <span class="tag tag-pink">趣味</span>
+    </a>
+
+    <a class="card" href="https://www.doubao.com/share/code/a0b1fb925ce2f00c" target="_blank" rel="noopener">
+      <div class="card-icon">📈</div>
+      <div class="card-title">一次函数可视化</div>
+      <div class="card-desc">输入参数，实时渲染一次函数图像，辅助数学学习。</div>
+      <span class="tag tag-blue">数学</span>
+    </a>
+
+    <a class="card" href="https://www.doubao.com/share/code/4f920f548a279f42" target="_blank" rel="noopener">
+      <div class="card-icon">🧊</div>
+      <div class="card-title">方程 3D 可视化</div>
+      <div class="card-desc">将方程转化为三维图形，直观感受数学之美。</div>
+      <span class="tag tag-purple">3D</span>
+    </a>
+
+    <a class="card" href="https://www.doubao.com/share/code/cb6e6a8030739bad" target="_blank" rel="noopener">
+      <div class="card-icon">🎨</div>
+      <div class="card-title">色彩敏感度测试</div>
+      <div class="card-desc">测试你的眼睛对颜色细微差异的分辨能力。</div>
+      <span class="tag tag-green">测试</span>
+    </a>
+
+    <a class="card" href="https://www.doubao.com/share/code/172c2ec0a68789b7" target="_blank" rel="noopener">
+      <div class="card-icon">⚖️</div>
+      <div class="card-title">单位换算工具</div>
+      <div class="card-desc">覆盖长度、重量、温度等多类单位，快速精准换算。</div>
+      <span class="tag tag-blue">工具</span>
+    </a>
+
+    <a class="card" href="https://www.doubao.com/share/code/1e2e90bb7283591e" target="_blank" rel="noopener">
+      <div class="card-icon">📖</div>
+      <div class="card-title">单词听写助手</div>
+      <div class="card-desc">AI 朗读单词，帮助记忆与拼写，适合英语学习者。</div>
+      <span class="tag tag-purple">学习</span>
+    </a>
+
+  </div>
+</div>
+
+<!-- ── FOOTER ── -->
+<footer>
+  <p>© 2026 Ares · 用 AI 构建，用热情驱动</p>
+  <p style="margin-top:0.4rem;">
+    <a href="https://www.xiaohongshu.com" target="_blank" rel="noopener">小红书 · 潐上樹</a>
+  </p>
+</footer>
+
+<script>
+  VANTA.BIRDS({
+    el: "#vanta-bg",
+    THREE: THREE,
+    mouseControls: true,
+    touchControls: true,
+    gyroControls: false,
+    minHeight: 200,
+    minWidth: 200,
+    scale: 1.0,
+    scaleMobile: 1.0,
+    backgroundColor: 0x0a0a0f,
+    color1: 0xa78bfa,
+    color2: 0x60a5fa,
+    colorMode: "lerp",
+    birdSize: 1.2,
+    wingSpan: 28,
+    speedLimit: 4,
+    separation: 60,
+    alignment: 50,
+    cohesion: 50,
+    quantity: 3
+  });
+</script>
+</body>
+</html>
